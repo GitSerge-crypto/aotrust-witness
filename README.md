@@ -13,8 +13,70 @@ already published.
 
 ## Status
 
-Early. The scripts and the checkpoint format land with the first commit of the MVP; this README is the
-contract they are built against.
+MVP. `witness.py`, `verify.py` and the checkpoint format are in this repository. The reference chain
+starts at anchor 111 (the first checkpoint, `prev_anchor_seq: 0`) and includes anchor 112, whose
+consistency proof is checked against the earlier file.
+
+## Become a witness in five minutes
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install pynacl==1.6.2 opentimestamps-client==0.8.0
+
+python witness.py keygen --out keys/witness.ed25519
+python witness.py sign --api https://api.aotrust.link \
+    --key keys/witness.ed25519 --out checkpoints/$(date -u +%F).json --ots
+python verify.py checkpoints/$(date -u +%F).json
+```
+
+Then open a pull request with the checkpoint file and its `.ots` file. CI runs `verify.py` over the whole
+chain, not only the new file.
+
+`keygen` writes a base64 raw seed with mode `600` and prints the public key and `witness.id`
+(the first 16 hex characters of `sha256(pubkey)`). The private key is ignored by git and must never be
+committed.
+
+`sign` normally publishes the latest anchor. `--anchor-seq <seq>` publishes a historical anchor instead;
+this repository used it to seed the chain at anchor 111 before anchor 112 was published.
+
+## OpenTimestamps: pending is normal
+
+Right after `ots stamp` the status is `Pending confirmation in Bitcoin blockchain`. That is expected and is
+not an error: the calendars accepted the file, and the Bitcoin block is still in the future.
+
+`verify.py` treats that state as `PASS (pending)`. To collect the block later, run:
+
+```sh
+ots upgrade checkpoints/<date>.json.ots
+```
+
+Repeat about once a day until a block confirms. Upgrading needs an internet connection but no Bitcoin
+node, no payment and no account. The checkpoint JSON is never edited after it is stamped; only the `.ots`
+sidecar is upgraded.
+
+## Verify
+
+```sh
+python verify.py checkpoints/2026-11-26.json
+python verify.py checkpoints/2026-11-26.json --api https://api.aotrust.link
+```
+
+Checks, in order:
+
+1. Recompute the canonical bytes without `signature` and verify Ed25519 with `witness.pubkey`.
+2. If `prev_anchor_seq > 0`, find the previous checkpoint with the same `log_id` and verify the
+   RFC 9162 consistency proof from its `tree_size`/`root` to this one. A missing file is `CHAIN_GAP`.
+3. If `ots_file` is set, `ots info` must report the sha256 of the checkpoint file, and `ots verify` must
+   return either pending or a confirmed Bitcoin block. A confirmed block attestation passes even on a
+   machine without a Bitcoin node; checking its block header against the Bitcoin chain is an extra step
+   that needs a node.
+4. With `--api`, compare the checkpoint with the live `/v1/anchor/status` when it is the latest anchor.
+   An older anchor is valid history.
+
+Exit status is `0` for PASS and `1` for FAIL. A failure prints one error code, for example
+`SIGNATURE_FAILED`, `CONSISTENCY_FAILED`, `CHAIN_GAP`, `OTS_HASH_MISMATCH`, `OTS_FAILED` or
+`ANCHOR_MISMATCH`.
 
 ## Checkpoint
 
@@ -28,8 +90,8 @@ A checkpoint is a small JSON file:
   "tree_size": 276,
   "root": "e433809aa478149dc17c7038fc6cd35cb0b5d0a7cf7c4d80b31c1ba85a6a219a",
   "prev_anchor_seq": 111,
-  "prev_root": "<hex>",
-  "consistency": ["<hex>"],
+  "prev_root": "ca6fda7958c36362f1c1bc36838b59dd37b72fe41427369420f4ceb0cd56ba11",
+  "consistency": ["<hex>", "..."],
   "timestamp_utc": "2026-11-26T18:00:00Z",
   "witness": {"id": "<16 hex>", "alg": "ed25519", "pubkey": "<base64>"},
   "ots_file": "checkpoints/2026-11-26.json.ots",
@@ -37,25 +99,22 @@ A checkpoint is a small JSON file:
 }
 ```
 
-The file is signed over its canonical bytes with the `signature` field removed. After signing, and
-especially after an OpenTimestamps stamp, the file is never edited again: a new anchor means a new file.
+The file is signed over its canonical bytes with the `signature` field removed (sorted keys, no
+whitespace, UTF-8, no floating point numbers). `witness.id` is the first 16 hex characters of
+`sha256(pubkey_raw)`. `consistency` is the RFC 9162 path from `prev_anchor_seq` to `anchor_seq`; the first
+checkpoint has `prev_anchor_seq: 0`, `prev_root: null` and an empty `consistency` array.
 
-## Becoming a witness
-
-1. `python witness.py keygen --out keys/witness.ed25519`
-2. `python witness.py sign --api https://api.aotrust.link --key keys/witness.ed25519 --out checkpoints/<date>.json`
-3. Open a pull request with the file. CI runs `verify.py` against the whole chain.
-
-OpenTimestamps is optional for external witnesses and required for the reference checkpoint. Right after
-`ots stamp` the status is `Pending confirmation in Bitcoin blockchain`; that is expected. Confirmation
-arrives in a Bitcoin block later, and `ots upgrade <file>.ots` collects it. No payment, no account and no
-Bitcoin node are involved on your side.
+After signing, and especially after an OpenTimestamps stamp, the file is never edited again: a new anchor
+means a new file. `checkpoint.schema.json` describes the format.
 
 ## Limits
 
 A witness signature proves that the log was consistent at a point in time and that the checkpoint existed.
 It does not prove that the log is complete, and it does not make an issuer's statement true. Two witnesses
 that disagree about the same root is a real signal; silence is not a proof.
+
+This is not a second PDR anchor. The PDR format and its single NEAR anchor do not change; a checkpoint only
+publishes an independent timestamp for an existing log root.
 
 ## License
 
