@@ -55,6 +55,12 @@ Repeat about once a day until a block confirms. Upgrading needs an internet conn
 node, no payment and no account. The checkpoint JSON is never edited after it is stamped; only the `.ots`
 sidecar is upgraded.
 
+Both reference checkpoints are confirmed in Bitcoin: `2026-11-25.json` in block 977712 and
+`2026-11-26.json` in block 977703 (other calendar paths attest 977709 and 977716 for the second one).
+`verify.py` reads that from `ots info`: a stamp carrying `BitcoinBlockHeaderAttestation(<block>)` is
+reported as `PASS (confirmed)` without any network access. Checking the block header against the Bitcoin
+chain is an extra step that needs a node and never fails the run.
+
 ## Verify
 
 ```sh
@@ -67,10 +73,10 @@ Checks, in order:
 1. Recompute the canonical bytes without `signature` and verify Ed25519 with `witness.pubkey`.
 2. If `prev_anchor_seq > 0`, find the previous checkpoint with the same `log_id` and verify the
    RFC 9162 consistency proof from its `tree_size`/`root` to this one. A missing file is `CHAIN_GAP`.
-3. If `ots_file` is set, `ots info` must report the sha256 of the checkpoint file, and `ots verify` must
-   return either pending or a confirmed Bitcoin block. A confirmed block attestation passes even on a
-   machine without a Bitcoin node; checking its block header against the Bitcoin chain is an extra step
-   that needs a node.
+3. If `ots_file` is set, `ots info` must report the sha256 of the checkpoint file, and the stamp must be
+   either pending or carry a Bitcoin block attestation. `verify.py` decides this from `ots info`; a
+   confirmed block attestation passes even on a machine without a Bitcoin node, and checking its header
+   against the Bitcoin chain is an extra step that needs a node.
 4. With `--api`, compare the checkpoint with the live `/v1/anchor/status` when it is the latest anchor.
    An older anchor is valid history.
 

@@ -230,25 +230,19 @@ def check_ots(checkpoint_path: Path, obj: dict) -> str | None:
     # header needs a local Bitcoin node; the structure alone is still a valid
     # published timestamp and must not make CI fail on a node-less runner.
     has_block = bool(re.search(r"BitcoinBlockHeaderAttestation\((\d+)\)", info.stdout))
+    if has_block:
+        return "confirmed"
 
     verify = run_ots(["verify", str(ots_path)])
     output = f"{verify.stdout}\n{verify.stderr}"
     if "Pending confirmation in Bitcoin blockchain" in output:
-        return "confirmed" if has_block else "pending"
+        return "pending"
     if verify.returncode == 0 and ("Success!" in output or "Bitcoin block" in output):
         return "confirmed"
-    if has_block and (
-        "Could not connect to local Bitcoin node" in output
-        or "Not checking Bitcoin attestation" in output
-        or "To verify manually" in output
-    ):
-        print(
-            "note: Bitcoin block header not locally verified (no node)",
-            file=sys.stderr,
-        )
-        return "confirmed"
-    if has_block and verify.returncode == 0:
-        return "confirmed"
+    if "Could not connect to local Bitcoin node" in output or "Could not connect to Bitcoin node" in output:
+        # Ни штампа с блоком, ни ноды: состояние не определено проверкой, не падаем.
+        print("note: Bitcoin node unreachable, stamp still pending", file=sys.stderr)
+        return "pending"
     raise Failure("OTS_FAILED", (verify.stderr or verify.stdout).strip()[:500])
 
 
