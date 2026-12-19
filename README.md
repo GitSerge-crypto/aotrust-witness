@@ -13,9 +13,17 @@ already published.
 
 ## Status
 
-MVP. `witness.py`, `verify.py` and the checkpoint format are in this repository. The reference chain
-starts at anchor 111 (the first checkpoint, `prev_anchor_seq: 0`) and includes anchor 112, whose
-consistency proof is checked against the earlier file.
+**AOTrust Reference Witness.** The AOTrust Reference Witness is operated by AOTrust. It publishes
+independently verifiable checkpoints for the transparency log. Its operation does not constitute
+independent third-party observation. External operators can run their own witnesses using the
+open-source implementation.
+
+`witness.py`, `verify.py` and the checkpoint format are in this repository. The initial reference
+checkpoints for anchors 111 and 112 were recorded on 26 November 2026. The reference witness resumed
+observations on 19 December 2026 (anchor 125); regular scheduled observation was activated on the same
+day (first scheduled run: 20 December 2026, 00:30 UTC). No continuous observation is claimed for the
+intervening period. Confirmed regular operation is not claimed until the operational acceptance period
+completes. See [WITNESS-MODEL.md](WITNESS-MODEL.md) for the operating model, status semantics and limits.
 
 ## Become a witness in five minutes
 
