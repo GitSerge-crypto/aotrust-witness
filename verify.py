@@ -240,7 +240,7 @@ def check_ots(checkpoint_path: Path, obj: dict) -> str | None:
     if verify.returncode == 0 and ("Success!" in output or "Bitcoin block" in output):
         return "confirmed"
     if "Could not connect to local Bitcoin node" in output or "Could not connect to Bitcoin node" in output:
-        # Ни штампа с блоком, ни ноды: состояние не определено проверкой, не падаем.
+        # No block stamp and no local node: the state is undetermined by this check; do not fail.
         print("note: Bitcoin node unreachable, stamp still pending", file=sys.stderr)
         return "pending"
     raise Failure("OTS_FAILED", (verify.stderr or verify.stdout).strip()[:500])

@@ -1,6 +1,6 @@
 # aotrust-witness
 
-An independent witness for the AOTrust append-only log.
+The AOTrust Reference Witness for the append-only log (operated by AOTrust - not an independent third party; see WITNESS-MODEL.md).
 
 A receipt signed by an issuer does not survive the issuer. What survives is an inclusion path against a
 root that someone else checks and keeps. This repository is the smallest working version of that: it takes
