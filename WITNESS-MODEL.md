@@ -67,7 +67,7 @@ detectable even if the scheduled process stops firing (the operational watchdog 
 
 ## Layers
 
-1. **Public evidence** — checkpoints and `.ots` files in this repository (public, verifiable offline).
+1. **Public evidence** — checkpoints and `.ots` files in this repository (public, verifiable offline), with the machine-readable archive `checkpoints/index.json` (rebuild with `build_index.py`, check with `build_index.py --check`).
 2. **Operational state** — the operator's machine-readable status (internal metadata; not a proof and
    not a substitute for a published checkpoint).
 3. **Human-readable summary** — the operator's status report.
