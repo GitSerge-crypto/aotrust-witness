@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 .vscode/
 .kilocode/
+
+# OpenTimestamps upgrade backups (local only)
+checkpoints/*.ots.bak
