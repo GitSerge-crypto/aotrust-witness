@@ -65,6 +65,8 @@ rendering, or a process start without a completed observation.
 Freshness is computed at read time relative to the last successful observation, so a stale state is
 detectable even if the scheduled process stops firing (the operational watchdog reads the same state).
 
+Filename convention: `checkpoints/YYYY-MM-DD.json` is named by the UTC date of the observed state (the day whose log state the checkpoint records); `timestamp_utc` inside the file is when the observation was written and may fall on the next UTC day (for example `2026-11-25.json` is timestamped `2026-11-26T18:13:49Z`). The filename is a label, not a claim about the stamp.
+
 ## Layers
 
 1. **Public evidence** — checkpoints and `.ots` files in this repository (public, verifiable offline), with the machine-readable archive `checkpoints/index.json` (rebuild with `build_index.py`, check with `build_index.py --check`).
