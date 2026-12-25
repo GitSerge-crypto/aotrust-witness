@@ -121,6 +121,15 @@ checkpoint has `prev_anchor_seq: 0`, `prev_root: null` and an empty `consistency
 After signing, and especially after an OpenTimestamps stamp, the file is never edited again: a new anchor
 means a new file. `checkpoint.schema.json` describes the format.
 
+## Machine-readable archive
+
+`checkpoints/index.json` lists every checkpoint of this repository: date, file, sha256 of the file,
+anchor_seq, tree_size, root, prev_anchor_seq, timestamp_utc, witness_id, and the .ots file with its
+sha256. It is derived from the signed checkpoint files, carries no new signature or claim, and is
+deterministic: rebuild it with `python3 build_index.py`; `python3 build_index.py --check` verifies that
+the index matches the checkpoints (run in CI on every push). The chain can be walked from the index:
+each entry's prev_anchor_seq equals the previous entry's anchor_seq.
+
 ## Limits
 
 A witness signature proves that the log was consistent at a point in time and that the checkpoint existed.

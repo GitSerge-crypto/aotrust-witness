@@ -28,5 +28,11 @@ jobs:
       - name: Verify every checkpoint
         run: |
           for f in checkpoints/*.json; do
+            if [ "$(basename "$f")" = "index.json" ]; then
+              continue
+            fi
             python verify.py "$f"
           done
+
+      - name: Check checkpoint archive index
+        run: python3 build_index.py --check
