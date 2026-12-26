@@ -92,7 +92,7 @@
       "timestamp_utc": "2026-12-26T00:30:32Z",
       "witness_id": "e33b05362d7bbc4c",
       "ots_file": "checkpoints/2026-12-26.json.ots",
-      "ots_sha256": "1185e0223676e36f2de10ec79f5d464f0016a298dcb01ae5fbd5888a6b39dbd6"
+      "ots_sha256": "32abddae0487a8384d09edad123117aaa839684dfb447006a139faaab1fc6807"
     }
   ]
 }
