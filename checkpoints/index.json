@@ -1,7 +1,7 @@
 {
   "index_version": "1.0",
   "log_id": "aotrust-pdr-mainnet",
-  "count": 7,
+  "count": 8,
   "checkpoints": [
     {
       "date": "2026-11-25",
@@ -93,6 +93,19 @@
       "witness_id": "e33b05362d7bbc4c",
       "ots_file": "checkpoints/2026-12-26.json.ots",
       "ots_sha256": "32abddae0487a8384d09edad123117aaa839684dfb447006a139faaab1fc6807"
+    },
+    {
+      "date": "2026-12-27",
+      "file": "checkpoints/2026-12-27.json",
+      "sha256": "095faf911c2bc1e973a8ce695f84016423fe32c088acc1d6bf196182dfc3d931",
+      "anchor_seq": 131,
+      "tree_size": 308,
+      "root": "ec5736a8b5bd2ca410bcdddc1f623b9f989deb47dd64ece261151ee8ed77ce41",
+      "prev_anchor_seq": 130,
+      "timestamp_utc": "2026-12-27T00:30:11Z",
+      "witness_id": "e33b05362d7bbc4c",
+      "ots_file": "checkpoints/2026-12-27.json.ots",
+      "ots_sha256": "4ebafe479510992809c0c9810c5d59750bdee732d39991774a0717663617f9d2"
     }
   ]
 }
